@@ -4,6 +4,8 @@
    Vil du legge til en ny del av nettsiden? Legg til et objekt i `sections`
    under, og lag en HTML-side med samme filnavn som `href`. Da dukker den
    automatisk opp i menyen og på forsiden.
+   Valgfritt: `navTitle` (kortere navn i menyen), `kind: "map"` (fagkart –
+   vises i kartbytteren øverst på kartsidene).
    ========================================================================== */
 
 window.SITE = {
@@ -11,12 +13,25 @@ window.SITE = {
   sections: [
     {
       id: "fagkart",
-      title: "Fagkart",
+      title: "Fagkart: Økonomi",
+      navTitle: "Økonomikart",
+      kind: "map",
       href: "fagkart.html",
       icon: "🗺️",
       tag: "Oversikt",
       description:
         "Et interaktivt tre over økonomifagene. Se hvor investment banking, private equity, revisjon og makroøkonomi hører hjemme, og hvordan de henger sammen.",
+    },
+    {
+      id: "fagkart-ki",
+      title: "Fagkart: Kunstig intelligens",
+      navTitle: "KI-kart",
+      kind: "map",
+      href: "fagkart-ki.html",
+      icon: "🤖",
+      tag: "Oversikt",
+      description:
+        "Fra søk og logikk til transformere, resonneringsmodeller og KI-agenter, med de nyeste framskrittene merket og en tidslinje over milepælene.",
     },
     {
       id: "gjett-selskapet",
@@ -95,7 +110,7 @@ function renderSiteChrome(activeId) {
     const links = SITE.sections
       .map(
         (s) =>
-          `<a href="${s.href}" class="${s.id === activeId ? "active" : ""}">${s.title}</a>`
+          `<a href="${s.href}" class="${s.id === activeId ? "active" : ""}">${s.navTitle || s.title}</a>`
       )
       .join("");
     header.className = "site-header";

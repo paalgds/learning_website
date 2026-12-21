@@ -1,19 +1,86 @@
 /* ==========================================================================
-   Fagkart – interaktivt tre
-   Innholdet ligger i js/data/fagkart.js
+   Fagkart-motor – interaktivt tre som gjenbrukes av alle fagkart
+   --------------------------------------------------------------------------
+   En kartside trenger bare:
+     <main id="map-page" data-map="kart-id"></main>
+     <script src="js/site.js"></script>
+     <script src="js/data/kart-fil.js"></script>   (definerer MAPS["kart-id"])
+     <script src="js/fagkart.js"></script>
+
+   MAPS["kart-id"] = {
+     sectionId     id i SITE.sections (for menyen)
+     title, lead   overskrift og ingress
+     root          rotnoden i treet (se node-felter i datafilene)
+     quick         [node-id, ...] – snarveier øverst
+     newSince      (valgfritt) årstall – noder med year >= dette merkes «nytt»
+     flowTitle, flowIntro, flow   (valgfritt) eksempel/tidslinje: [{ who, id, text, when? }]
+     confusionsTitle, confusions  (valgfritt) [{ title, text }]
+   }
    ========================================================================== */
 
 (function () {
-  renderSiteChrome("fagkart");
+  const page = document.getElementById("map-page");
+  const cfg = window.MAPS[page.dataset.map];
+  const ROOT = cfg.root;
 
-  const ROOT = window.FAGKART;
-  const QUICK = ["investment-banking", "private-equity", "venture-capital", "kapitalforvaltning", "hedgefond", "revisjon", "makrookonomi"];
+  renderSiteChrome(cfg.sectionId);
+  document.title = `${cfg.title} – ${SITE.name}`;
+
+  /* ---------- Sideskjelett ---------- */
+
+  const otherMaps = SITE.sections.filter((s) => s.kind === "map");
+  const hasTimeline = (cfg.flow || []).some((s) => s.when);
+
+  page.innerHTML = `
+    <section class="map-head">
+      <div class="row">
+        <span class="badge">Fagkart</span>
+        ${otherMaps.length > 1
+          ? `<span class="map-switch">${otherMaps
+              .map((s) => `<a class="chip ${s.id === cfg.sectionId ? "active" : ""}" href="${s.href}">${s.icon} ${escapeHtml(s.navTitle || s.title)}</a>`)
+              .join("")}</span>`
+          : ""}
+      </div>
+      <h1 style="margin-top: 0.6rem">${cfg.title}</h1>
+      <p class="lead">${cfg.lead}</p>
+    </section>
+
+    <div class="map-layout">
+      <section class="card">
+        <div class="map-toolbar">
+          <input type="search" id="map-search" placeholder="${escapeHtml(cfg.searchPlaceholder || "Søk …")}" />
+          ${cfg.newSince ? `<button class="btn btn-secondary" id="new-only" aria-pressed="false">✨ Bare det nyeste</button>` : ""}
+          <button class="btn btn-secondary" id="expand-all">Utvid alle</button>
+          <button class="btn btn-secondary" id="collapse-all">Lukk alle</button>
+        </div>
+        <div class="quick-jumps" id="quick-jumps"></div>
+        <div class="legend-row" id="legend"></div>
+        <ul class="tree" id="tree"></ul>
+      </section>
+      <aside class="card detail" id="detail"></aside>
+    </div>
+
+    ${cfg.flow
+      ? `<section class="page-section">
+          <h2>${cfg.flowTitle || ""}</h2>
+          ${cfg.flowIntro ? `<p class="muted">${cfg.flowIntro}</p>` : ""}
+          <div class="card"><ol class="flow ${hasTimeline ? "timeline" : ""}" id="flow"></ol></div>
+        </section>`
+      : ""}
+
+    ${cfg.confusions
+      ? `<section class="page-section">
+          <h2>${cfg.confusionsTitle || "Vanlige forvekslinger"}</h2>
+          <div class="compare-grid" id="compare"></div>
+        </section>`
+      : ""}`;
 
   const treeEl = document.getElementById("tree");
   const detailEl = document.getElementById("detail");
   const searchEl = document.getElementById("map-search");
+  const newBtn = document.getElementById("new-only");
 
-  /* ---------- Bygg indeks over alle noder ---------- */
+  /* ---------- Indeks over alle noder ---------- */
 
   function slugify(s) {
     return s
@@ -34,13 +101,11 @@
     (node.children || []).forEach((ch) => index(ch, id, depth + 1, c));
   })(ROOT, null, 0, null);
 
+  const isNew = (node) => cfg.newSince && node.year && Number(node.year) >= cfg.newSince;
+
   function pathTo(id) {
     const path = [];
-    let cur = id;
-    while (cur) {
-      path.unshift(cur);
-      cur = nodes.get(cur).parentId;
-    }
+    for (let cur = id; cur; cur = nodes.get(cur).parentId) path.unshift(cur);
     return path;
   }
 
@@ -48,7 +113,7 @@
     return (node.children || []).reduce((n, ch) => n + 1 + countDescendants(ch), 0);
   }
 
-  /* ---------- Tegn treet ---------- */
+  /* ---------- Treet ---------- */
 
   function renderNode(node) {
     const info = nodes.get(node.id);
@@ -61,6 +126,7 @@
             <span class="dot"></span>
             <span>${escapeHtml(node.title)}</span>
             ${node.en && node.en !== node.title ? `<span class="en">${escapeHtml(node.en)}</span>` : ""}
+            ${isNew(node) ? `<span class="new-badge">✨ ${escapeHtml(String(node.year))}</span>` : ""}
             ${hasKids ? `<span class="count" title="Antall underområder">${countDescendants(node)}</span>` : ""}
           </button>
         </div>
@@ -90,7 +156,7 @@
     }
   });
 
-  /* ---------- Velg node og vis detaljer ---------- */
+  /* ---------- Valgt node og detaljpanel ---------- */
 
   let selectedId = null;
 
@@ -106,17 +172,18 @@
 
     renderDetail(id, path);
     if (updateHash) history.replaceState(null, "", id === ROOT.id ? location.pathname : "#" + id);
-    if (scroll) {
-      li(id).querySelector(".tree-label").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (scroll) li(id).querySelector(".tree-label").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function renderDetail(id, path) {
     const { node, color } = nodes.get(id);
-    const list = (title, items) =>
+    const tags = (title, items) =>
       items && items.length
         ? `<h4>${title}</h4><div class="chips">${items.map((x) => `<span class="tag">${escapeHtml(x)}</span>`).join("")}</div>`
         : "";
+    const sub = [node.en && node.en !== node.title ? escapeHtml(node.en) : "", node.year ? `Fra ${escapeHtml(String(node.year))}` : ""]
+      .filter(Boolean)
+      .join(" · ");
 
     detailEl.style.setProperty("--c", color || "var(--muted)");
     detailEl.innerHTML = `
@@ -129,16 +196,19 @@
           )
           .join("")}
       </div>
-      <h2><span class="dot"></span>${escapeHtml(node.title)}</h2>
-      ${node.en && node.en !== node.title ? `<div class="en">${escapeHtml(node.en)}</div>` : `<div class="en"></div>`}
+      <h2><span class="dot"></span>${escapeHtml(node.title)}${isNew(node) ? ` <span class="new-badge">✨ Nytt</span>` : ""}</h2>
+      <div class="en">${sub}</div>
       <p>${escapeHtml(node.desc || "")}</p>
       ${node.children && node.children.length
         ? `<h4>Underområder</h4><div class="chips">${node.children
-            .map((c) => `<button class="chip" data-go="${c.id}">${escapeHtml(c.title)}</button>`)
+            .map((c) => `<button class="chip" data-go="${c.id}">${escapeHtml(c.title)}${isNew(c) ? " ✨" : ""}</button>`)
             .join("")}</div>`
         : ""}
-      ${list("Typiske roller", node.jobs)}
-      ${list("Eksempler (Norge og Norden)", node.examples)}
+      ${tags("Typiske roller", node.jobs)}
+      ${tags(cfg.examplesTitle || "Eksempler", node.examples)}
+      ${node.papers && node.papers.length
+        ? `<h4>Nøkkelarbeider</h4><ul class="papers">${node.papers.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
+        : ""}
       ${node.links && node.links.length
         ? `<h4>Lær mer her på siden</h4><div class="links">${node.links
             .map((l) => `<a class="btn btn-secondary" href="${l.href}">${escapeHtml(l.label)} →</a>`)
@@ -146,25 +216,36 @@
         : ""}`;
   }
 
-  detailEl.addEventListener("click", (e) => {
+  page.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]");
-    if (go) select(go.dataset.go);
+    if (!go) return;
+    if (go.closest("#quick-jumps")) resetFilters();
+    select(go.dataset.go);
   });
 
-  /* ---------- Søk ---------- */
+  /* ---------- Søk og «bare det nyeste» ---------- */
 
-  function search(q) {
-    const query = q.trim().toLowerCase();
+  let newOnly = false;
+
+  // Korte søk (1–3 tegn) må treffe starten av et ord, ellers gir «rl» treff i «world».
+  function textMatches(hay, query) {
+    if (query.length >= 4) return hay.includes(query);
+    return hay.split(/[^a-z0-9æøå]+/).some((w) => w.startsWith(query));
+  }
+
+  function applyFilters() {
+    const query = searchEl.value.trim().toLowerCase();
     const all = treeEl.querySelectorAll("li[data-id]");
     all.forEach((el) => el.classList.remove("match", "filtered-out"));
-    if (!query) return;
+    if (!query && !newOnly) return;
 
     const keep = new Set();
     nodes.forEach(({ node }, id) => {
-      const hay = [node.title, node.en, node.desc, ...(node.jobs || []), ...(node.examples || [])]
+      const hay = [node.title, node.en, node.desc, ...(node.jobs || []), ...(node.examples || []), ...(node.papers || [])]
         .join(" ")
         .toLowerCase();
-      if (hay.includes(query)) {
+      const ok = (!query || textMatches(hay, query)) && (!newOnly || isNew(node));
+      if (ok) {
         li(id).classList.add("match");
         pathTo(id).forEach((p) => keep.add(p));
       }
@@ -175,9 +256,25 @@
       else el.classList.add("filtered-out");
     });
   }
-  searchEl.addEventListener("input", (e) => search(e.target.value));
 
-  /* ---------- Knapper ---------- */
+  function resetFilters() {
+    searchEl.value = "";
+    setNewOnly(false);
+  }
+
+  function setNewOnly(on) {
+    newOnly = on;
+    if (newBtn) {
+      newBtn.setAttribute("aria-pressed", String(on));
+      newBtn.classList.toggle("btn-active", on);
+    }
+    applyFilters();
+  }
+
+  searchEl.addEventListener("input", applyFilters);
+  if (newBtn) newBtn.addEventListener("click", () => setNewOnly(!newOnly));
+
+  /* ---------- Knapper, snarveier og forklaring av farger ---------- */
 
   document.getElementById("expand-all").addEventListener("click", () => nodes.forEach((_, id) => setOpen(id, true)));
   document.getElementById("collapse-all").addEventListener("click", () => {
@@ -187,42 +284,37 @@
 
   document.getElementById("quick-jumps").innerHTML =
     `<span class="muted">Hopp til:</span>` +
-    QUICK.filter((id) => nodes.has(id))
+    (cfg.quick || [])
+      .filter((id) => nodes.has(id))
       .map((id) => `<button class="chip" data-go="${id}">${escapeHtml(nodes.get(id).node.title)}</button>`)
       .join("");
-  document.getElementById("quick-jumps").addEventListener("click", (e) => {
-    const go = e.target.closest("[data-go]");
-    if (go) {
-      searchEl.value = "";
-      search("");
-      select(go.dataset.go);
-    }
-  });
 
-  document.getElementById("legend").innerHTML = ROOT.children
-    .map((c) => `<span><i style="background:${c.color}"></i>${escapeHtml(c.title)}</span>`)
-    .join("");
+  document.getElementById("legend").innerHTML =
+    ROOT.children.map((c) => `<span><i style="background:${c.color}"></i>${escapeHtml(c.title)}</span>`).join("") +
+    (cfg.newSince ? `<span><span class="new-badge">✨ 2024</span> = nytt siden ${cfg.newSince}</span>` : "");
 
-  /* ---------- Eksempel og forvekslinger ---------- */
+  /* ---------- Eksempel/tidslinje og forvekslinger ---------- */
 
-  document.getElementById("flow").innerHTML = (window.FAGKART_EKSEMPEL || [])
-    .map(
-      (s) => `<li><div>${nodes.has(s.id) ? `<button class="who" data-go="${s.id}">${escapeHtml(s.who)}</button>` : `<strong>${escapeHtml(s.who)}</strong>`}
-        <div class="muted">${escapeHtml(s.text)}</div></div></li>`
-    )
-    .join("");
-  document.getElementById("flow").addEventListener("click", (e) => {
-    const go = e.target.closest("[data-go]");
-    if (go) select(go.dataset.go);
-  });
+  if (cfg.flow) {
+    document.getElementById("flow").innerHTML = cfg.flow
+      .map(
+        (s) => `<li>
+          ${s.when ? `<span class="when">${escapeHtml(s.when)}</span>` : ""}
+          <div>${nodes.has(s.id) ? `<button class="who" data-go="${s.id}">${escapeHtml(s.who)}</button>` : `<strong>${escapeHtml(s.who)}</strong>`}
+          <div class="muted">${escapeHtml(s.text)}</div></div>
+        </li>`
+      )
+      .join("");
+  }
 
-  document.getElementById("compare").innerHTML = (window.FAGKART_FORVEKSLINGER || [])
-    .map((c) => `<div class="card"><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.text)}</p></div>`)
-    .join("");
+  if (cfg.confusions) {
+    document.getElementById("compare").innerHTML = cfg.confusions
+      .map((c) => `<div class="card"><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.text)}</p></div>`)
+      .join("");
+  }
 
   /* ---------- Oppstart ---------- */
 
-  // Åpne de to øverste nivåene
   nodes.forEach(({ depth }, id) => setOpen(id, depth <= 1));
   const start = decodeURIComponent(location.hash.slice(1));
   select(nodes.has(start) ? start : ROOT.id, { scroll: nodes.has(start), updateHash: false });

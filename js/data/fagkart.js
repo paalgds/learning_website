@@ -516,3 +516,21 @@ window.FAGKART_EKSEMPEL = [
   { who: "ECM", id: "ecm", text: "Fem år senere børsnoteres selskapet, og investment banken leder IPO-en." },
   { who: "Kapitalforvaltning", id: "kapitalforvaltning", text: "Aksjefond kjøper aksjer i børsnoteringen. Equity research-analytikere begynner å følge selskapet." },
 ];
+
+/* Registrering av kartet – leses av js/fagkart.js */
+window.MAPS = window.MAPS || {};
+MAPS.okonomi = {
+  sectionId: "fagkart",
+  title: "Fagkart over økonomi",
+  lead:
+    "Hvor hører investment banking hjemme? Hva er forskjellen på private equity og venture capital? Klikk deg gjennom treet for å se hvordan disiplinene henger sammen. Velger du en disiplin, får du en forklaring og ser hvor den hører hjemme.",
+  searchPlaceholder: "Søk, f.eks. «hedgefond» eller «revisor» …",
+  examplesTitle: "Eksempler (Norge og Norden)",
+  root: window.FAGKART,
+  quick: ["investment-banking", "private-equity", "venture-capital", "kapitalforvaltning", "hedgefond", "revisjon", "makrookonomi"],
+  flowTitle: "Slik samarbeider de – ett oppkjøp, mange aktører",
+  flowIntro: "Klikk på navnet for å se hvor aktøren hører hjemme i treet.",
+  flow: window.FAGKART_EKSEMPEL,
+  confusionsTitle: "Vanlige forvekslinger",
+  confusions: window.FAGKART_FORVEKSLINGER,
+};

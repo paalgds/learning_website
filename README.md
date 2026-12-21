@@ -19,7 +19,8 @@ Fremdrift i kursene og statistikk fra spillet lagres i nettleseren (localStorage
 
 ```
 index.html                 Forside – kortene bygges automatisk fra js/site.js
-fagkart.html               Interaktivt tre over økonomifagene
+fagkart.html               Fagkart: økonomi
+fagkart-ki.html            Fagkart: kunstig intelligens
 gjett-selskapet.html       Spillet
 investment-banking.html    Kursside (bruker kursmotoren)
 aksjer.html                Kursside (bruker kursmotoren)
@@ -32,8 +33,9 @@ js/site.js                 Meny, seksjonsliste, lagring og fremdrift
 js/game.js                 Spillogikk for «Gjett selskapet»
 js/learn.js                Kursmotor: oversikt, leksjoner, quiz og ordliste
 js/widgets.js              Kalkulatorer (DCF, LBO, nøkkeltall, renters rente)
-js/fagkart.js              Logikk for fagkartet (tre, søk, detaljpanel)
-js/data/fagkart.js         Innholdet i fagkartet
+js/fagkart.js              Fagkart-motor (tre, søk, detaljpanel, tidslinje) – brukes av alle kart
+js/data/fagkart.js         Innholdet i økonomikartet
+js/data/fagkart-ki.js      Innholdet i KI-kartet
 js/data/selskaper.js       Selskaper og hint til spillet
 js/data/investment-banking.js   Kursinnhold
 js/data/aksjer.js               Kursinnhold
@@ -44,8 +46,13 @@ js/data/aksjer.js               Kursinnhold
 ### Nytt selskap i spillet
 Legg til et objekt i `js/data/selskaper.js` med `name`, `ticker`, `aliases`, `about` og seks `hints`, sortert fra vagest til mest avslørende.
 
-### Ny disiplin i fagkartet
-Legg til et objekt i riktig `children`-liste i `js/data/fagkart.js`. Du trenger bare `title` og `desc`, men kan også ha med `en`, `jobs`, `examples` og `links`. Disiplinen får automatisk en egen lenke, for eksempel `fagkart.html#private-equity`.
+### Ny disiplin i et fagkart
+Legg til et objekt i riktig `children`-liste i `js/data/fagkart.js` eller `js/data/fagkart-ki.js`. Du trenger bare `title` og `desc`, men kan også ha med `en`, `jobs`, `examples`, `papers`, `links` og `year`. Med `year` blir disiplinen merket ✨ hvis kartet har `newSince`. Disiplinen får automatisk en egen lenke, for eksempel `fagkart-ki.html#transformer`.
+
+### Nytt fagkart
+1. Lag `js/data/fagkart-<emne>.js` som definerer `MAPS["<emne>"] = { sectionId, title, lead, root, quick, ... }`. Bruk `fagkart-ki.js` som mal, siden alle feltene er forklart øverst i `js/fagkart.js`.
+2. Kopier `fagkart-ki.html`, og bytt `data-map` og script-filen.
+3. Legg til en seksjon med `kind: "map"` i `SITE.sections` i `js/site.js`. Da dukker kartet opp i menyen, på forsiden og i kartbytteren.
 
 ### Ny leksjon i et kurs
 Legg til et objekt i `lessons` i riktig modul i `js/data/<kurs>.js`:

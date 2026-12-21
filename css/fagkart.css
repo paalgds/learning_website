@@ -201,3 +201,39 @@ li.filtered-out { display: none; }
 .flow .who:hover { text-decoration: underline; }
 
 .page-section { margin-top: 3rem; }
+
+/* ---------- Kartbytter, «nytt»-merker, tidslinje ---------- */
+
+.map-switch { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin-left: 0.5rem; }
+.chip.active, .chip.active:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); text-decoration: none; }
+a.chip:hover { text-decoration: none; }
+
+.new-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  white-space: nowrap;
+}
+.detail h2 .new-badge { font-size: 0.75rem; vertical-align: middle; }
+
+.btn-active, .btn-active:hover { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+
+.detail ul.papers { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.detail ul.papers li { margin-bottom: 0.2rem; }
+
+.flow.timeline li { grid-template-columns: 56px 1fr; }
+.flow.timeline li::before { content: none; }
+.flow .when {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 8px;
+  text-align: center;
+  padding: 0.2rem 0;
+  font-size: 0.9rem;
+}
