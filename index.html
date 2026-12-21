@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanslab – lær finans og spill</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="badge">Velkommen</span>
+        <h1 style="margin-top: 0.75rem">Lær finans – én leksjon og ett selskap om gangen</h1>
+        <p class="lead">
+          Her samler jeg alt jeg lærer om investment banking og aksjer, sammen med
+          spill som gjør det litt morsommere. Velg en del under for å komme i gang.
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="section-grid" id="section-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/site.js"></script>
+  <!-- Kursdata lastes inn her slik at forsiden kan vise fremdrift -->
+  <script src="js/data/investment-banking.js"></script>
+  <script src="js/data/aksjer.js"></script>
+  <script>
+    renderSiteChrome("home");
+
+    function sectionMeta(section) {
+      // Fremdrift for læringsdeler
+      if (section.courseId && window.COURSES && COURSES[section.courseId]) {
+        const course = COURSES[section.courseId];
+        const ids = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+        const done = ids.filter((id) => Progress.isDone(section.courseId, id)).length;
+        const pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
+        return `
+          <div class="meta">
+            <span>${done} av ${ids.length} leksjoner fullført</span>
+            <div class="progress"><span style="width:${pct}%"></span></div>
+          </div>`;
+      }
+      // Statistikk for spillet
+      if (section.id === "gjett-selskapet") {
+        const stats = Store.get("gs:stats", null);
+        const today = Store.get("gs:daily", null);
+        const playedToday = today && today.date === new Date().toLocaleDateString("sv-SE") && today.finished;
+        if (!stats || !stats.played) return `<div class="meta"><span>Dagens selskap venter på deg 👀</span></div>`;
+        return `
+          <div class="meta">
+            <span>🔥 ${stats.streak} på rad · ${stats.played} spilt · ${stats.wins} vunnet</span>
+            <span>${playedToday ? "✅ Dagens selskap er løst – kom tilbake i morgen" : "Dagens selskap er ikke spilt ennå"}</span>
+          </div>`;
+      }
+      return "";
+    }
+
+    const grid = document.getElementById("section-grid");
+    grid.innerHTML =
+      SITE.sections
+        .map(
+          (s) => `
+        <a class="card section-card" href="${s.href}">
+          <div class="row">
+            <div class="icon">${s.icon}</div>
+            <span class="spacer"></span>
+            <span class="badge ${s.tag === "Spill" ? "green" : ""}">${s.tag}</span>
+          </div>
+          <h3>${s.title}</h3>
+          <p>${s.description}</p>
+          ${sectionMeta(s)}
+        </a>`
+        )
+        .join("") +
+      `<div class="card section-card placeholder">
+         <div class="icon">➕</div>
+         <p class="muted">Flere deler kommer…</p>
+       </div>`;
+  </script>
+</body>
+</html>

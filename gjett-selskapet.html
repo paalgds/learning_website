@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gjett selskapet – Finanslab</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <div class="game-layout">
+      <!-- Spillet -->
+      <section>
+        <div class="game-head">
+          <div>
+            <span class="badge green">Spill</span>
+            <h1 style="margin-top: 0.5rem">Gjett selskapet</h1>
+          </div>
+          <span class="spacer"></span>
+          <div class="mode-tabs" role="tablist">
+            <button data-mode="daily" class="active">Dagens selskap</button>
+            <button data-mode="practice">Øvingsmodus</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <strong id="round-title">Dagens selskap</strong>
+            <span class="spacer"></span>
+            <span class="muted small" id="points-left"></span>
+          </div>
+          <div class="score-dots" id="score-dots"></div>
+
+          <ol class="hint-list" id="hint-list"></ol>
+
+          <form class="guess-form" id="guess-form" autocomplete="off">
+            <div class="guess-row">
+              <input type="text" id="guess-input" placeholder="Skriv inn et selskap …" aria-label="Ditt gjett" />
+              <button class="btn" type="submit">Gjett</button>
+            </div>
+            <ul class="suggestions hidden" id="suggestions"></ul>
+            <div class="guess-actions">
+              <button class="btn btn-ghost" type="button" id="skip-btn">Hopp over – vis neste hint</button>
+              <button class="btn btn-ghost" type="button" id="giveup-btn">Gi opp</button>
+            </div>
+          </form>
+
+          <div class="guesses" id="guesses"></div>
+          <div id="result"></div>
+        </div>
+      </section>
+
+      <!-- Sidepanel -->
+      <aside>
+        <div class="card side-card">
+          <h3>Slik spiller du</h3>
+          <ol>
+            <li>Du får ett hint om et selskap notert på Oslo Børs.</li>
+            <li>Skriv inn navnet og velg fra listen.</li>
+            <li>Feil gjetning (eller «hopp over») gir et nytt hint.</li>
+            <li>Du har 6 forsøk. Jo færre hint du bruker, jo flere poeng (6 → 1).</li>
+          </ol>
+          <p class="small muted" style="margin: 0.75rem 0 0">
+            «Dagens selskap» er det samme for alle og byttes ved midnatt.
+            I øvingsmodus kan du spille så mye du vil.
+          </p>
+        </div>
+
+        <div class="card side-card">
+          <h3 id="stats-title">Din statistikk</h3>
+          <div id="stats"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/data/selskaper.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

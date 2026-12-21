@@ -1,0 +1,21 @@
+# macOS / Windows systemfiler
+.DS_Store
+Thumbs.db
+
+# Editorer
+.vscode/
+.idea/
+
+# Hemmeligheter – skal aldri på GitHub
+.env
+.env.*
+*.pem
+*.key
+
+# Avhengigheter og bygg (hvis du tar i bruk dette senere)
+node_modules/
+dist/
+build/
+
+# Logger
+*.log
