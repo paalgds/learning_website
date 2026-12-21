@@ -34,6 +34,17 @@ window.SITE = {
         "Fra søk og logikk til transformere, resonneringsmodeller og KI-agenter, med de nyeste framskrittene merket og en tidslinje over milepælene.",
     },
     {
+      id: "fagkart-juss",
+      title: "Fagkart: Juss",
+      navTitle: "Jusskart",
+      kind: "map",
+      href: "fagkart-juss.html",
+      icon: "⚖️",
+      tag: "Oversikt",
+      description:
+        "Rettsområdene i norsk rett, fra kontraktsrett til EØS-rett, med en oversikt over arbeidsplasser og stillinger for jurister og hva de innebærer.",
+    },
+    {
       id: "gjett-selskapet",
       title: "Gjett selskapet",
       href: "gjett-selskapet.html",
@@ -61,6 +72,26 @@ window.SITE = {
       courseId: "aksjer",
       description:
         "Fra «hva er en aksje?» til nøkkeltall, analyse, risiko, skatt og langsiktig sparing – med kalkulatorer underveis.",
+    },
+    {
+      id: "juridisk-metode",
+      title: "Juridisk metode",
+      href: "juridisk-metode.html",
+      icon: "📜",
+      tag: "Læring",
+      courseId: "juridisk-metode",
+      description:
+        "Rettskildeprinsippene, lovtolkning, rettspraksis, ulovfestet rett, EØS og EMK, og hvordan du skriver gode praktikum- og teorioppgaver. Tilpasset JUS215 ved UiB.",
+    },
+    {
+      id: "obligasjonsrett",
+      title: "Obligasjonsrett",
+      href: "obligasjonsrett.html",
+      icon: "🤝",
+      tag: "Læring",
+      courseId: "obligasjonsrett",
+      description:
+        "Kontraktsbrudd og misligholdsbeføyelser, § 36, direktekrav, forbrukervern, motregning, renter, foreldelse og personskifte. Tilpasset JUS231 ved UiB.",
     },
   ],
 };
@@ -107,11 +138,19 @@ window.Progress = {
 function renderSiteChrome(activeId) {
   const header = document.getElementById("site-header");
   if (header) {
+    // Alle fagkart (kind: "map") samles i ett menypunkt – kartsidene har egen kartbytter
+    const maps = SITE.sections.filter((s) => s.kind === "map");
+    const onMap = maps.some((s) => s.id === activeId);
+    let mapsShown = false;
     const links = SITE.sections
-      .map(
-        (s) =>
-          `<a href="${s.href}" class="${s.id === activeId ? "active" : ""}">${s.navTitle || s.title}</a>`
-      )
+      .map((s) => {
+        if (s.kind === "map") {
+          if (mapsShown) return "";
+          mapsShown = true;
+          return `<a href="${s.href}" class="${onMap ? "active" : ""}">Fagkart</a>`;
+        }
+        return `<a href="${s.href}" class="${s.id === activeId ? "active" : ""}">${s.navTitle || s.title}</a>`;
+      })
       .join("");
     header.className = "site-header";
     header.innerHTML = `

@@ -131,7 +131,7 @@ p { margin: 0 0 1em; }
   cursor: pointer;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1080px) {
   .nav-toggle { display: block; }
   .site-nav {
     display: none;

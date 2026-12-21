@@ -220,3 +220,62 @@ WIDGETS["lbo"] = function (el) {
     }
   );
 };
+
+/* ---------- Forsinkelsesrente (obligasjonsrett) ---------- */
+
+WIDGETS["forsinkelsesrente"] = function (el) {
+  buildWidget(
+    el,
+    "Forsinkelsesrente",
+    [
+      { key: "amount", label: "Forfalt beløp (kr)", value: 100000, step: 1000 },
+      { key: "rate", label: "Forsinkelsesrente (% per år)", value: 12, step: 0.25 },
+      { key: "days", label: "Dager forsinket", value: 90, step: 1 },
+    ],
+    (v, out) => {
+      const days = Math.max(0, Math.round(v.days));
+      const interest = (v.amount * (v.rate / 100) * days) / 365;
+      const perDay = (v.amount * (v.rate / 100)) / 365;
+      out.innerHTML = `
+        <div class="widget-results">
+          ${statBox("Forsinkelsesrente", fmtNum(interest) + " kr", true)}
+          ${statBox("Per dag", fmtNum(perDay) + " kr")}
+          ${statBox("Totalt å betale", fmtNum(v.amount + interest) + " kr")}
+        </div>
+        <p class="small muted" style="margin:0.75rem 0 0">Enkel rente: beløp × sats × dager / 365. Satsen er Norges Banks
+        styringsrente + 8 prosentpoeng og fastsettes av Finansdepartementet for hvert halvår (forsinkelsesrenteloven § 3).
+        Sjekk gjeldende sats før du regner på en reell sak. Renten løper normalt fra 30 dager etter påkrav, eller fra forfall
+        hvis forfallstiden er fastsatt på forhånd (§ 2).</p>`;
+    }
+  );
+};
+
+/* ---------- Prisavslag, relativ metode (kjøpsloven § 38) ---------- */
+
+WIDGETS["prisavslag"] = function (el) {
+  buildWidget(
+    el,
+    "Prisavslag (relativ metode)",
+    [
+      { key: "price", label: "Avtalt pris (kr)", value: 400000, step: 1000 },
+      { key: "full", label: "Verdi uten mangel (kr)", value: 500000, step: 1000 },
+      { key: "defect", label: "Verdi med mangel (kr)", value: 450000, step: 1000 },
+    ],
+    (v, out) => {
+      const ratio = v.full > 0 ? Math.max(0, Math.min(1, v.defect / v.full)) : 1;
+      const cut = v.price * (1 - ratio);
+      const naive = Math.max(0, v.full - v.defect);
+      out.innerHTML = `
+        <div class="widget-results">
+          ${statBox("Prisavslag", fmtNum(cut) + " kr", true)}
+          ${statBox("Ny pris", fmtNum(v.price - cut) + " kr")}
+          ${statBox("Verdireduksjon", fmtNum((1 - ratio) * 100, 1) + " %")}
+          ${statBox("Til sammenligning: verdiforskjell", fmtNum(naive) + " kr")}
+        </div>
+        <p class="small muted" style="margin:0.75rem 0 0">Kjøpsloven § 38: prisen settes ned forholdsmessig, altså med samme
+        brøk som verdien er redusert med på leveringstiden. Har kjøperen gjort et godt kjøp, blir avslaget mindre enn
+        verdiforskjellen, slik at forholdet mellom ytelsene består. I praksis brukes ofte utbedringskostnaden som uttrykk
+        for verdireduksjonen.</p>`;
+    }
+  );
+};

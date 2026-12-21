@@ -15,6 +15,15 @@
      newSince      (valgfritt) årstall – noder med year >= dette merkes «nytt»
      flowTitle, flowIntro, flow   (valgfritt) eksempel/tidslinje: [{ who, id, text, when? }]
      confusionsTitle, confusions  (valgfritt) [{ title, text }]
+     sections      (valgfritt) kortseksjoner, f.eks. arbeidsplasser:
+                   [{ title, intro, rolesTitle, relatedTitle,
+                      cards: [{ icon, title, text, examples: [...],
+                                roles: [{ title, text }], related: [node-id] }] }]
+     examplesTitle, papersTitle, coursesTitle   (valgfritt) overskrifter i detaljpanelet
+
+   Ekstra nodefelter (i tillegg til title, en, desc, jobs, examples, papers, links, year):
+     courses    [{ code, title, url, meta }] – emner som dekker området (lenke ut)
+     checklist  [tekst, ...] – «Dette må du kunne», avkrysning lagres i nettleseren
    }
    ========================================================================== */
 
@@ -59,6 +68,8 @@
       </section>
       <aside class="card detail" id="detail"></aside>
     </div>
+
+    <div id="extra-sections"></div>
 
     ${cfg.flow
       ? `<section class="page-section">
@@ -128,6 +139,7 @@
             ${node.en && node.en !== node.title ? `<span class="en">${escapeHtml(node.en)}</span>` : ""}
             ${isNew(node) ? `<span class="new-badge">✨ ${escapeHtml(String(node.year))}</span>` : ""}
             ${hasKids ? `<span class="count" title="Antall underområder">${countDescendants(node)}</span>` : ""}
+            ${node.checklist && node.checklist.length ? `<span class="check-badge" title="Avkrysset i «Dette må du kunne»"></span>` : ""}
           </button>
         </div>
         ${hasKids ? `<ul>${node.children.map(renderNode).join("")}</ul>` : ""}
@@ -199,6 +211,21 @@
       <h2><span class="dot"></span>${escapeHtml(node.title)}${isNew(node) ? ` <span class="new-badge">✨ Nytt</span>` : ""}</h2>
       <div class="en">${sub}</div>
       <p>${escapeHtml(node.desc || "")}</p>
+      ${node.courses && node.courses.length
+        ? `<h4>${cfg.coursesTitle || "Emner"}</h4><div class="course-links">${node.courses
+            .map(
+              (c) => `<a class="course-link" href="${c.url}" target="_blank" rel="noopener">
+                <strong>${escapeHtml(c.code)}</strong> ${escapeHtml(c.title)}
+                ${c.meta ? `<span class="muted small">${escapeHtml(c.meta)}</span>` : ""}</a>`
+            )
+            .join("")}</div>`
+        : ""}
+      ${node.checklist && node.checklist.length
+        ? `<h4>Dette må du kunne <span class="check-count">${checkedCount(id)}/${node.checklist.length}</span></h4>
+           <ul class="checklist">${node.checklist
+             .map((t, i) => `<li><label><input type="checkbox" data-check="${i}" ${checked(id).has(i) ? "checked" : ""} /><span>${escapeHtml(t)}</span></label></li>`)
+             .join("")}</ul>`
+        : ""}
       ${node.children && node.children.length
         ? `<h4>Underområder</h4><div class="chips">${node.children
             .map((c) => `<button class="chip" data-go="${c.id}">${escapeHtml(c.title)}${isNew(c) ? " ✨" : ""}</button>`)
@@ -207,7 +234,7 @@
       ${tags("Typiske roller", node.jobs)}
       ${tags(cfg.examplesTitle || "Eksempler", node.examples)}
       ${node.papers && node.papers.length
-        ? `<h4>Nøkkelarbeider</h4><ul class="papers">${node.papers.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
+        ? `<h4>${cfg.papersTitle || "Nøkkelarbeider"}</h4><ul class="papers">${node.papers.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
         : ""}
       ${node.links && node.links.length
         ? `<h4>Lær mer her på siden</h4><div class="links">${node.links
@@ -215,6 +242,38 @@
             .join("")}</div>`
         : ""}`;
   }
+
+  /* ---------- Avkrysningslister («Dette må du kunne») ---------- */
+
+  const checkKey = (id) => `fagkart:${page.dataset.map}:${id}`;
+  function checked(id) {
+    return new Set(Store.get(checkKey(id), []));
+  }
+  function checkedCount(id) {
+    const n = nodes.get(id).node.checklist || [];
+    return [...checked(id)].filter((i) => i < n.length).length;
+  }
+  function updateBadge(id) {
+    const list = nodes.get(id).node.checklist;
+    const badge = li(id) && li(id).querySelector(":scope > .tree-row .check-badge");
+    if (!list || !badge) return;
+    const n = checkedCount(id);
+    badge.textContent = `☑ ${n}/${list.length}`;
+    badge.classList.toggle("complete", n === list.length);
+  }
+
+  detailEl.addEventListener("change", (e) => {
+    const box = e.target.closest("[data-check]");
+    if (!box || !selectedId) return;
+    const set = checked(selectedId);
+    const i = Number(box.dataset.check);
+    if (box.checked) set.add(i);
+    else set.delete(i);
+    Store.set(checkKey(selectedId), [...set]);
+    const count = detailEl.querySelector(".check-count");
+    if (count) count.textContent = `${checkedCount(selectedId)}/${nodes.get(selectedId).node.checklist.length}`;
+    updateBadge(selectedId);
+  });
 
   page.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]");
@@ -241,7 +300,8 @@
 
     const keep = new Set();
     nodes.forEach(({ node }, id) => {
-      const hay = [node.title, node.en, node.desc, ...(node.jobs || []), ...(node.examples || []), ...(node.papers || [])]
+      const hay = [node.title, node.en, node.desc, ...(node.jobs || []), ...(node.examples || []), ...(node.papers || []),
+        ...(node.checklist || []), ...(node.courses || []).map((c) => c.code + " " + c.title)]
         .join(" ")
         .toLowerCase();
       const ok = (!query || textMatches(hay, query)) && (!newOnly || isNew(node));
@@ -307,6 +367,44 @@
       .join("");
   }
 
+  /* ---------- Ekstra seksjoner med kort (f.eks. arbeidsplasser) ---------- */
+
+  document.getElementById("extra-sections").innerHTML = (cfg.sections || [])
+    .map(
+      (sec) => `
+      <section class="page-section">
+        <h2>${sec.title}</h2>
+        ${sec.intro ? `<p class="muted">${sec.intro}</p>` : ""}
+        <div class="work-grid">
+          ${sec.cards
+            .map(
+              (card) => `
+            <div class="card work-card">
+              <div class="work-head">${card.icon ? `<span class="icon">${card.icon}</span>` : ""}<h3>${escapeHtml(card.title)}</h3></div>
+              <p class="muted">${escapeHtml(card.text)}</p>
+              ${card.examples && card.examples.length
+                ? `<div class="chips">${card.examples.map((x) => `<span class="tag">${escapeHtml(x)}</span>`).join("")}</div>`
+                : ""}
+              ${card.roles && card.roles.length
+                ? `<h4>${sec.rolesTitle || "Stillinger"}</h4>
+                   <dl class="roles">${card.roles
+                     .map((r) => `<div><dt>${escapeHtml(r.title)}</dt><dd>${escapeHtml(r.text)}</dd></div>`)
+                     .join("")}</dl>`
+                : ""}
+              ${card.related && card.related.length
+                ? `<h4>${sec.relatedTitle || "Relevante områder"}</h4><div class="chips">${card.related
+                    .filter((id) => nodes.has(id))
+                    .map((id) => `<button class="chip" data-go="${id}">${escapeHtml(nodes.get(id).node.title)}</button>`)
+                    .join("")}</div>`
+                : ""}
+            </div>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    )
+    .join("");
+
   if (cfg.confusions) {
     document.getElementById("compare").innerHTML = cfg.confusions
       .map((c) => `<div class="card"><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.text)}</p></div>`)
@@ -316,6 +414,7 @@
   /* ---------- Oppstart ---------- */
 
   nodes.forEach(({ depth }, id) => setOpen(id, depth <= 1));
+  nodes.forEach((_, id) => updateBadge(id));
   const start = decodeURIComponent(location.hash.slice(1));
   select(nodes.has(start) ? start : ROOT.id, { scroll: nodes.has(start), updateHash: false });
 
