@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fagkart – Finanslab</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/fagkart.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="map-head">
+      <span class="badge">Oversikt</span>
+      <h1 style="margin-top: 0.6rem">Fagkart over økonomi</h1>
+      <p class="lead">
+        Hvor hører investment banking hjemme? Hva er forskjellen på private equity og venture capital?
+        Klikk deg gjennom treet for å se hvordan disiplinene henger sammen. Velger du en disiplin,
+        får du en forklaring og ser hvor den hører hjemme.
+      </p>
+    </section>
+
+    <div class="map-layout">
+      <section class="card">
+        <div class="map-toolbar">
+          <input type="search" id="map-search" placeholder="Søk, f.eks. «hedgefond» eller «revisor» …" />
+          <button class="btn btn-secondary" id="expand-all">Utvid alle</button>
+          <button class="btn btn-secondary" id="collapse-all">Lukk alle</button>
+        </div>
+        <div class="quick-jumps" id="quick-jumps"></div>
+        <div class="legend-row" id="legend"></div>
+        <ul class="tree" id="tree"></ul>
+      </section>
+
+      <aside class="card detail" id="detail"></aside>
+    </div>
+
+    <section class="page-section">
+      <h2>Slik samarbeider de – ett oppkjøp, mange aktører</h2>
+      <p class="muted">Klikk på navnet for å se hvor aktøren hører hjemme i treet.</p>
+      <div class="card"><ol class="flow" id="flow"></ol></div>
+    </section>
+
+    <section class="page-section">
+      <h2>Vanlige forvekslinger</h2>
+      <div class="compare-grid" id="compare"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/data/fagkart.js"></script>
+  <script src="js/fagkart.js"></script>
+</body>
+</html>

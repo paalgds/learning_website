@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Fagkart – trestruktur
+   ========================================================================== */
+
+.map-head { padding: 2.5rem 0 1rem; }
+.map-head p.lead { color: var(--muted); max-width: 720px; font-size: 1.05rem; }
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .map-layout { grid-template-columns: 1fr; }
+}
+
+.map-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+.map-toolbar input { flex: 1; min-width: 200px; }
+
+.quick-jumps { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 1.25rem; font-size: 0.85rem; }
+.chip {
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.83rem; color: var(--muted); margin-bottom: 0.75rem; }
+.legend-row span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend-row i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* ---------- Treet ---------- */
+
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul {
+  margin-left: 15px;
+  padding-left: 18px;
+  border-left: 1.5px solid var(--border);
+}
+.tree li { position: relative; }
+.tree ul > li::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 19px;
+  width: 16px;
+  border-top: 1.5px solid var(--border);
+}
+.tree ul > li:last-child::after {
+  /* skjul den loddrette streken under siste barn */
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 20px;
+  bottom: 0;
+  width: 4px;
+  background: var(--surface);
+}
+.tree li > ul { display: none; }
+.tree li.open > ul { display: block; }
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 2px 0;
+}
+.twisty {
+  flex: none;
+  width: 26px; height: 26px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  display: grid; place-items: center;
+  transition: transform 0.15s;
+}
+.twisty:hover { background: var(--surface-2); color: var(--text); }
+li.open > .tree-row .twisty { transform: rotate(90deg); }
+.twisty.leaf { visibility: hidden; }
+
+.tree-label {
+  font: inherit;
+  text-align: left;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  line-height: 1.3;
+}
+.tree-label:hover { background: var(--surface-2); }
+.tree-label .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
+.tree-label .en { font-size: 0.8rem; color: var(--muted); }
+.tree-label .count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+
+.depth-0 > .tree-row .tree-label { font-size: 1.15rem; font-weight: 800; }
+.depth-1 > .tree-row .tree-label { font-size: 1.05rem; font-weight: 700; }
+.depth-1 > .tree-row .dot { width: 12px; height: 12px; }
+
+li.in-path > .tree-row .tree-label { font-weight: 700; }
+li.selected > .tree-row .tree-label {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+li.match > .tree-row .tree-label { background: var(--warning-soft); }
+li.filtered-out { display: none; }
+
+/* ---------- Detaljpanel ---------- */
+
+.detail {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+@media (max-width: 960px) {
+  .detail { position: static; max-height: none; }
+}
+.detail .path { display: flex; flex-wrap: wrap; gap: 0.2rem; align-items: center; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.6rem; }
+.detail .path button {
+  font: inherit;
+  border: none;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 0;
+}
+.detail .path button:hover { text-decoration: underline; }
+.detail h2 { margin-bottom: 0.1rem; display: flex; align-items: center; gap: 0.5rem; }
+.detail h2 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
+.detail .en { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.9rem; }
+.detail h4 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 1.1rem 0 0.4rem;
+}
+.detail .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.detail .tag {
+  font-size: 0.83rem;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.15rem 0.5rem;
+}
+.detail .links { display: grid; gap: 0.4rem; }
+
+/* ---------- Forvekslinger og eksempel ---------- */
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.compare-grid .card { box-shadow: none; }
+.compare-grid h3 { font-size: 1.02rem; }
+.compare-grid p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.flow { list-style: none; padding: 0; margin: 0; counter-reset: step; display: grid; gap: 0.6rem; }
+.flow li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+.flow li::before {
+  content: counter(step);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  display: grid; place-items: center;
+  font-size: 0.85rem;
+}
+.flow .who { border: none; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--primary); cursor: pointer; }
+.flow .who:hover { text-decoration: underline; }
+
+.page-section { margin-top: 3rem; }

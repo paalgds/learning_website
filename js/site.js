@@ -10,6 +10,15 @@ window.SITE = {
   name: "Finanslab",
   sections: [
     {
+      id: "fagkart",
+      title: "Fagkart",
+      href: "fagkart.html",
+      icon: "🗺️",
+      tag: "Oversikt",
+      description:
+        "Et interaktivt tre over økonomifagene. Se hvor investment banking, private equity, revisjon og makroøkonomi hører hjemme, og hvordan de henger sammen.",
+    },
+    {
       id: "gjett-selskapet",
       title: "Gjett selskapet",
       href: "gjett-selskapet.html",

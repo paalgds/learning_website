@@ -64,6 +64,9 @@ COURSES["investment-banking"] = {
               <p>Investment banks er på <em>sell side</em>: de selger tjenester og verdipapirer.
               <em>Buy side</em> er de som investerer pengene, for eksempel private equity-fond, hedgefond,
               pensjonsfond og fondsforvaltere. Mange starter i IB og går senere over til buy side.</p>
+            </div>
+            <div class="callout tip"><strong>Se det store bildet</strong>
+              <p>I <a href="fagkart.html#investment-banking">fagkartet</a> ser du hvor investment banking hører hjemme sammen med private equity, kapitalforvaltning og resten av finansbransjen.</p>
             </div>`,
           quiz: [
             {

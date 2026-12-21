@@ -19,17 +19,21 @@ Fremdrift i kursene og statistikk fra spillet lagres i nettleseren (localStorage
 
 ```
 index.html                 Forside – kortene bygges automatisk fra js/site.js
+fagkart.html               Interaktivt tre over økonomifagene
 gjett-selskapet.html       Spillet
 investment-banking.html    Kursside (bruker kursmotoren)
 aksjer.html                Kursside (bruker kursmotoren)
 
 css/style.css              Felles stil (lys/mørk modus)
 css/game.css               Stil for spillet
+css/fagkart.css            Stil for fagkartet
 
 js/site.js                 Meny, seksjonsliste, lagring og fremdrift
 js/game.js                 Spillogikk for «Gjett selskapet»
 js/learn.js                Kursmotor: oversikt, leksjoner, quiz og ordliste
 js/widgets.js              Kalkulatorer (DCF, LBO, nøkkeltall, renters rente)
+js/fagkart.js              Logikk for fagkartet (tre, søk, detaljpanel)
+js/data/fagkart.js         Innholdet i fagkartet
 js/data/selskaper.js       Selskaper og hint til spillet
 js/data/investment-banking.js   Kursinnhold
 js/data/aksjer.js               Kursinnhold
@@ -39,6 +43,9 @@ js/data/aksjer.js               Kursinnhold
 
 ### Nytt selskap i spillet
 Legg til et objekt i `js/data/selskaper.js` med `name`, `ticker`, `aliases`, `about` og seks `hints`, sortert fra vagest til mest avslørende.
+
+### Ny disiplin i fagkartet
+Legg til et objekt i riktig `children`-liste i `js/data/fagkart.js`. Du trenger bare `title` og `desc`, men kan også ha med `en`, `jobs`, `examples` og `links`. Disiplinen får automatisk en egen lenke, for eksempel `fagkart.html#private-equity`.
 
 ### Ny leksjon i et kurs
 Legg til et objekt i `lessons` i riktig modul i `js/data/<kurs>.js`:
