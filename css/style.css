@@ -506,3 +506,47 @@ table.data tr.total td { font-weight: 700; border-top: 2px solid var(--text); }
   z-index: 100;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Fasit som kan foldes ut (oppgaver i kurs) ---------- */
+.lesson-content details.fasit {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 0.6rem 0.9rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.lesson-content details.fasit > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--success);
+  list-style-position: inside;
+}
+.lesson-content details.fasit[open] > summary { margin-bottom: 0.5rem; }
+.lesson-content details.fasit p:last-child { margin-bottom: 0; }
+.lesson-content .task {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 1.25rem 0 0.5rem;
+  background: var(--primary-soft);
+}
+.lesson-content .task > strong:first-child { display: block; margin-bottom: 0.2rem; }
+.lesson-content .task p:last-child { margin-bottom: 0; }
+.lesson-content .verdict {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.lesson-content .verdict > div {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+}
+.lesson-content .verdict .bad { border-top: 4px solid var(--danger); }
+.lesson-content .verdict .good { border-top: 4px solid var(--success); }
+.lesson-content .verdict h4 { margin: 0 0 0.4rem; }
+.lesson-content .verdict ul { margin-bottom: 0; }

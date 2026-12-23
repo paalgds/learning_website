@@ -35,7 +35,7 @@ css/fagkart.css            Stil for fagkartet
 js/site.js                 Meny, seksjonsliste, lagring og fremdrift
 js/game.js                 Spillogikk for «Gjett selskapet»
 js/learn.js                Kursmotor: oversikt, leksjoner, quiz og ordliste
-js/widgets.js              Kalkulatorer (DCF, LBO, nøkkeltall, renters rente, forsinkelsesrente, prisavslag)
+js/widgets.js              Kalkulatorer (DCF, LBO, nøkkeltall, renters rente, aksjeverdi, forsinkelsesrente, prisavslag)
 js/fagkart.js              Fagkart-motor (tre, søk, detaljpanel, tidslinje) – brukes av alle kart
 js/data/fagkart.js         Innholdet i økonomikartet
 js/data/fagkart-ki.js      Innholdet i KI-kartet

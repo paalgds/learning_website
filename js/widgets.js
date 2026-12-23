@@ -279,3 +279,54 @@ WIDGETS["prisavslag"] = function (el) {
     }
   );
 };
+
+/* ---------- Aksjeverdi: forventet avkastning og verdi i dag ---------- */
+
+WIDGETS["aksjeverdi"] = function (el) {
+  buildWidget(
+    el,
+    "Hva er aksjen verdt? (inntjeningsmodell)",
+    [
+      { key: "price", label: "Kurs i dag (kr)", value: 52, step: 1 },
+      { key: "eps", label: "Resultat per aksje i dag (kr)", value: 3.16, step: 0.1 },
+      { key: "growth", label: "Årlig vekst i resultat/aksje (%)", value: 7, step: 0.5 },
+      { key: "pe", label: "P/E ved slutten av perioden", value: 16, step: 0.5 },
+      { key: "years", label: "Antall år", value: 3, step: 1 },
+      { key: "div", label: "Utbytte per år (kr)", value: 1.8, step: 0.1 },
+      { key: "req", label: "Avkastningskrav (%)", value: 9, step: 0.5 },
+    ],
+    (v, out) => {
+      const n = Math.max(1, Math.min(15, Math.round(v.years)));
+      const epsN = v.eps * Math.pow(1 + v.growth / 100, n);
+      const priceN = epsN * v.pe;
+      const flows = Array.from({ length: n }, (_, i) => v.div + (i === n - 1 ? priceN : 0));
+      const npv = (r) => flows.reduce((s, cf, i) => s + cf / Math.pow(1 + r, i + 1), 0);
+      // Internrente (IRR) ved halvering: finn r slik at nåverdien er lik kursen i dag
+      let irr = NaN;
+      if (v.price > 0 && npv(-0.99) > v.price && npv(5) < v.price) {
+        let lo = -0.99, hi = 5;
+        for (let i = 0; i < 100; i++) {
+          const mid = (lo + hi) / 2;
+          if (npv(mid) > v.price) lo = mid; else hi = mid;
+        }
+        irr = (lo + hi) / 2;
+      }
+      const value = npv(v.req / 100);
+      const margin = value > 0 ? (value - v.price) / value : NaN;
+      const good = isFinite(irr) && irr * 100 >= v.req;
+      out.innerHTML = `
+        <div class="widget-results">
+          ${statBox(`Resultat/aksje om ${n} år`, fmtNum(epsN, 2) + " kr")}
+          ${statBox(`Kurs om ${n} år (P/E × resultat)`, fmtNum(priceN, 1) + " kr")}
+          ${statBox("Forventet årlig avkastning", isFinite(irr) ? fmtNum(irr * 100, 1) + " %" : "–", true)}
+          ${statBox(`Verdi i dag ved ${fmtNum(v.req, 1)} % krav`, fmtNum(value, 1) + " kr")}
+          ${statBox("Sikkerhetsmargin", isFinite(margin) ? fmtNum(margin * 100, 0) + " %" : "–")}
+        </div>
+        <p class="small" style="margin:0.75rem 0 0"><strong>${good ? "✅ Forventet avkastning er over avkastningskravet." : "⚠️ Forventet avkastning er under avkastningskravet."}</strong>
+        Prøv med et pessimistisk og et optimistisk scenario også. Svaret er aldri sikrere enn antakelsene.</p>
+        <p class="small muted" style="margin:0.35rem 0 0">Modellen antar at resultatet vokser jevnt, at utbyttet er likt hvert år, og at aksjen
+        prises til valgt P/E ved slutten av perioden. Forventet avkastning er internrenten (IRR) til kontantstrømmen: kjøp i dag,
+        utbytte hvert år og salg til slutt. Sikkerhetsmargin = (verdi − kurs) / verdi.</p>`;
+    }
+  );
+};
